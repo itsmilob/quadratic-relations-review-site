@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quadratic Relations Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7fb;--grid:#d5e2ef;--ink:#12263f;--mute:#53667d;--card:#fff;--line:#12263f;--hi:#ffe14d;--ok:#0f8a4f;--bad:#c2301f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a2b;--grid:#1a2c44;--ink:#e8f0fa;--mute:#9fb2c8;--card:#15263d;--line:#e8f0fa;--hi:#ffe14d;--ok:#4cd68b;--bad:#ff7a66}}
+:root[data-theme="dark"]{--bg:#0e1a2b;--grid:#1a2c44;--ink:#e8f0fa;--mute:#9fb2c8;--card:#15263d;--line:#e8f0fa;--hi:#ffe14d;--ok:#4cd68b;--bad:#ff7a66}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font-family:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(2rem,8vw,3.2rem);font-weight:800;line-height:1.05;margin:12px 0 4px;letter-spacing:-.02em}
+h1 span{background:var(--hi);color:#12263f;padding:0 .2em;display:inline-block;transform:rotate(-1.5deg)}
+.sub{color:var(--mute);margin:0 0 18px}
+nav{display:flex;gap:8px;margin-bottom:18px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:8px 0;background:var(--bg)}
+nav button{flex:1;font:inherit;font-weight:600;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+section[hidden]{display:none}
+h2{font-size:1.25rem;margin:26px 0 10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.f{font-family:'Cambria Math',Georgia,serif;font-size:1.2rem;background:var(--hi);color:#12263f;display:inline-block;padding:2px 10px;border-radius:6px;margin:4px 0;overflow-wrap:anywhere}
+.card p{margin:4px 0;color:var(--mute);font-size:.95rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{border:1px solid var(--grid);padding:6px 8px;text-align:left}
+.scroll{overflow-x:auto}
+.q .p{font-weight:600;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opts button{font:inherit;text-align:left;padding:10px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+.opts button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opts button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opts button:disabled{cursor:default}
+.exp{margin-top:10px;padding:10px 12px;border-left:5px solid var(--hi);background:var(--bg);font-size:.95rem}
+.score{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.reset{font:inherit;padding:8px 14px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Quadratic <span>Relations</span></h1>
+<p class="sub">Formulas to know, then questions to test yourself.</p>
+<nav role="tablist">
+<button role="tab" id="t1" aria-selected="true" onclick="show('formulas')">Formulas</button>
+<button role="tab" id="t2" aria-selected="false" onclick="show('practice')">Practice</button>
+</nav>
+
+<section id="formulas">
+<h2>Three forms</h2>
+<div class="card"><h3>Standard form</h3><span class="f">y = ax² + bx + c</span><p>y-intercept is c. Opens up if a &gt; 0, down if a &lt; 0.</p></div>
+<div class="card"><h3>Vertex form</h3><span class="f">y = a(x − h)² + k</span><p>Vertex is (h, k). Axis of symmetry is x = h.</p></div>
+<div class="card"><h3>Factored form</h3><span class="f">y = a(x − r)(x − s)</span><p>Zeros (x-intercepts) are r and s.</p></div>
+
+<h2>Key features</h2>
+<div class="card"><h3>Axis of symmetry and vertex</h3><span class="f">x = −b / (2a)</span><p>Sub this x into the equation to get the y-coordinate of the vertex.</p></div>
+<div class="card"><h3>Axis from the zeros</h3><span class="f">x = (r + s) / 2</span><p>The axis sits halfway between the zeros.</p></div>
+<div class="card"><h3>Domain and range</h3><p>Domain: all real numbers.</p><p>Range: y ≤ k if it opens down, y ≥ k if it opens up.</p></div>
+
+<h2>Solving</h2>
+<div class="card"><h3>Quadratic formula</h3><span class="f">x = (−b ± √(b² − 4ac)) / 2a</span></div>
+<div class="card"><h3>Discriminant</h3><span class="f">D = b² − 4ac</span><p>D &gt; 0: two zeros. D = 0: one zero. D &lt; 0: no real zeros.</p></div>
+<div class="card"><h3>Completing the square</h3><p>y = x² + bx + c becomes</p><span class="f">y = (x + b/2)² + c − (b/2)²</span><p>Works when a = 1. If not, factor a out of the x-terms first.</p></div>
+
+<h2>Transformations of y = x²</h2>
+<div class="card"><p><b>a</b>: vertical stretch if |a| &gt; 1, compression if |a| &lt; 1, reflection in the x-axis if a &lt; 0.</p><p><b>h</b>: horizontal shift. (x − 3) moves right 3, (x + 3) moves left 3.</p><p><b>k</b>: vertical shift. +k moves up, −k moves down.</p></div>
+
+<h2>Tables of values</h2>
+<div class="card"><div class="scroll"><table><tr><th>Constant…</th><th>Relation</th></tr><tr><td>1st differences</td><td>Linear</td></tr><tr><td>2nd differences</td><td>Quadratic, and 2nd difference = 2a</td></tr></table></div><p>Use equal x-steps when finding differences.</p></div>
+</section>
+
+<section id="practice" hidden>
+<div class="card score"><span id="score">Score: 0 / 0</span><button class="reset" onclick="build()">Reset</button></div>
+<div id="qs"></div>
+</section>
+</main>
+<script>
+const Q=[
+{p:"What is the vertex of y = 2(x − 3)² + 5?",o:["(3, 5)","(−3, 5)","(3, −5)","(2, 5)"],a:0,e:"In y = a(x − h)² + k the vertex is (h, k) = (3, 5)."},
+{p:"What is the axis of symmetry of y = x² − 8x + 7?",o:["x = 4","x = −4","x = 8","x = 7"],a:0,e:"x = −b/(2a) = 8/2 = 4."},
+{p:"Solve x² − 5x + 6 = 0.",o:["x = 2 or x = 3","x = −2 or x = −3","x = 1 or x = 6","x = −1 or x = 6"],a:0,e:"Factor: (x − 2)(x − 3) = 0, so x = 2 or x = 3."},
+{p:"How many real zeros does y = 2x² + 3x + 5 have?",o:["None, D = −31","Two, D = 49","One, D = 0","Two, D = 31"],a:0,e:"D = 3² − 4(2)(5) = 9 − 40 = −31. D is negative, so there are no real zeros."},
+{p:"Solve x² + 4x − 1 = 0 using the quadratic formula.",o:["x = −2 ± √5","x = 2 ± √5","x = −4 ± √5","x = −2 ± √3"],a:0,e:"x = (−4 ± √(16 + 4)) / 2 = (−4 ± √20) / 2 = −2 ± √5."},
+{p:"Write y = x² + 6x + 4 in vertex form.",o:["y = (x + 3)² − 5","y = (x + 3)² + 13","y = (x − 3)² − 5","y = (x + 6)² − 32"],a:0,e:"Half of 6 is 3. y = (x + 3)² − 9 + 4 = (x + 3)² − 5. Vertex is (−3, −5)."},
+{p:"A parabola has vertex (1, 4) and passes through (0, 2). What is its equation?",o:["y = −2(x − 1)² + 4","y = 2(x − 1)² + 4","y = −2(x + 1)² + 4","y = −(x − 1)² + 4"],a:0,e:"Sub (0, 2) into y = a(x − 1)² + 4: 2 = a + 4, so a = −2."},
+{p:"A table has x = 0, 1, 2, 3 and y = 1, 3, 9, 19. What is a in y = ax² + bx + c?",o:["2","4","1","6"],a:0,e:"First differences: 2, 6, 10. Second differences: 4, 4. Since 2nd difference = 2a, a = 2."},
+{p:"What is the range of y = −(x + 2)² + 7?",o:["y ≤ 7","y ≥ 7","y ≤ −2","y ≥ −2"],a:0,e:"It opens down (a = −1) with vertex (−2, 7), so the max y-value is 7."},
+{p:"A ball’s height is h = −5t² + 20t + 1 (metres, seconds). What is its maximum height?",o:["21 m","20 m","41 m","1 m"],a:0,e:"t = −20/(2(−5)) = 2 s. h = −5(4) + 40 + 1 = 21 m."},
+{p:"What is the vertex of y = (x − 4)(x + 2)?",o:["(1, −9)","(−1, −9)","(1, 9)","(3, −8)"],a:0,e:"Zeros are 4 and −2, so x = (4 − 2)/2 = 1. y = (1 − 4)(1 + 2) = −9."},
+{p:"Describe the transformations of y = −½(x + 4)² − 1 from y = x².",o:["Reflect in x-axis, compress by ½, left 4, down 1","Reflect in x-axis, stretch by 2, right 4, down 1","Compress by ½, right 4, up 1","Reflect in y-axis, compress by ½, left 4, down 1"],a:0,e:"a = −½ reflects and compresses, (x + 4) moves left 4, −1 moves down 1."}
+];
+let done=0,right=0;
+function show(id){for(const s of ['formulas','practice'])document.getElementById(s).hidden=s!==id;
+document.getElementById('t1').setAttribute('aria-selected',id==='formulas');
+document.getElementById('t2').setAttribute('aria-selected',id==='practice');window.scrollTo(0,0)}
+function upd(){document.getElementById('score').textContent='Score: '+right+' / '+done+' of '+Q.length}
+function build(){done=0;right=0;const box=document.getElementById('qs');box.innerHTML='';
+Q.forEach((q,i)=>{
+const idx=q.o.map((t,k)=>k).sort(()=>Math.random()-.5);
+const d=document.createElement('div');d.className='card q';
+d.innerHTML='<p class="p">'+(i+1)+'. '+q.p+'</p><div class="opts"></div>';
+const ob=d.querySelector('.opts');
+idx.forEach(k=>{const b=document.createElement('button');b.textContent=q.o[k];
+b.onclick=()=>{ob.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(idx[j]===q.a)x.classList.add('ok')});
+done++;if(k===q.a)right++;else b.classList.add('bad');
+const e=document.createElement('div');e.className='exp';e.textContent=q.e;d.appendChild(e);upd()};
+ob.appendChild(b)});
+box.appendChild(d)});upd()}
+build();
+</script>
+</body>
+</html>
