@@ -18,7 +18,7 @@ h1 span{background:var(--hi);color:#12263f;padding:0 .2em;display:inline-block;t
 nav{display:flex;gap:8px;margin-bottom:18px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:8px 0;background:var(--bg)}
 nav button{flex:1;font:inherit;font-weight:600;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
 nav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
-button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 section[hidden]{display:none}
 h2{font-size:1.25rem;margin:26px 0 10px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
@@ -28,24 +28,34 @@ h2{font-size:1.25rem;margin:26px 0 10px}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 td,th{border:1px solid var(--grid);padding:6px 8px;text-align:left}
 .scroll{overflow-x:auto}
-.q .p{font-weight:600;margin:0 0 10px}
+.q .p{font-weight:600;margin:0 0 10px;color:var(--ink);font-size:1.05rem}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:1px 8px;border-radius:999px;border:2px solid var(--line);margin:0 0 8px}
 .opts{display:grid;gap:8px}
 .opts button{font:inherit;text-align:left;padding:10px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+.opts button:not(:disabled):hover{background:var(--bg)}
 .opts button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
 .opts button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
 .opts button:disabled{cursor:default}
 .exp{margin-top:10px;padding:10px 12px;border-left:5px solid var(--hi);background:var(--bg);font-size:.95rem}
-.score{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
-.reset{font:inherit;padding:8px 14px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.bar label{display:flex;align-items:center;gap:8px}
+.btn,select{font:inherit;font-weight:600;padding:8px 14px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.next{display:block;width:100%;font:inherit;font-weight:800;font-size:1.05rem;padding:12px;border:2px solid var(--line);background:var(--ink);color:var(--bg);border-radius:12px;cursor:pointer}
+.graph{height:380px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);margin-bottom:12px}
+.graph.big{height:min(70vh,560px)}
+.graph .msg{padding:16px;color:var(--mute)}
+.graph[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
 <h1>Quadratic <span>Relations</span></h1>
-<p class="sub">Formulas to know, then questions to test yourself.</p>
+<p class="sub">Formulas to know, questions to test yourself, and a graph to play with.</p>
 <nav role="tablist">
-<button role="tab" id="t1" aria-selected="true" onclick="show('formulas')">Formulas</button>
-<button role="tab" id="t2" aria-selected="false" onclick="show('practice')">Practice</button>
+<button role="tab" id="t-formulas" aria-selected="true" onclick="show('formulas')">Formulas</button>
+<button role="tab" id="t-practice" aria-selected="false" onclick="show('practice')">Practice</button>
+<button role="tab" id="t-graph" aria-selected="false" onclick="show('graph')">Graph</button>
 </nav>
 
 <section id="formulas">
@@ -65,50 +75,255 @@ td,th{border:1px solid var(--grid);padding:6px 8px;text-align:left}
 <div class="card"><h3>Completing the square</h3><p>y = x² + bx + c becomes</p><span class="f">y = (x + b/2)² + c − (b/2)²</span><p>Works when a = 1. If not, factor a out of the x-terms first.</p></div>
 
 <h2>Transformations of y = x²</h2>
-<div class="card"><p><b>a</b>: vertical stretch if |a| &gt; 1, compression if |a| &lt; 1, reflection in the x-axis if a &lt; 0.</p><p><b>h</b>: horizontal shift. (x − 3) moves right 3, (x + 3) moves left 3.</p><p><b>k</b>: vertical shift. +k moves up, −k moves down.</p></div>
+<div class="card"><p><b>a</b>: vertical stretch if |a| &gt; 1, compression if |a| &lt; 1, reflection in the x-axis if a &lt; 0.</p><p><b>h</b>: horizontal shift. (x − 3) moves right 3, (x + 3) moves left 3.</p><p><b>k</b>: vertical shift. +k moves up, −k moves down.</p><p>Try it yourself with the sliders on the <a href="#" onclick="show('graph');return false">Graph</a> tab.</p></div>
 
 <h2>Tables of values</h2>
 <div class="card"><div class="scroll"><table><tr><th>Constant…</th><th>Relation</th></tr><tr><td>1st differences</td><td>Linear</td></tr><tr><td>2nd differences</td><td>Quadratic, and 2nd difference = 2a</td></tr></table></div><p>Use equal x-steps when finding differences.</p></div>
 </section>
 
 <section id="practice" hidden>
-<div class="card score"><span id="score">Score: 0 / 0</span><button class="reset" onclick="build()">Reset</button></div>
-<div id="qs"></div>
+<div class="card bar">
+<label for="diff">Difficulty
+<select id="diff">
+<option value="easy">Easy</option>
+<option value="medium">Medium</option>
+<option value="hard">Hard</option>
+<option value="mixed">Mixed</option>
+</select></label>
+<span id="score">Score: 0 / 0</span>
+<button class="btn" onclick="resetScore()">Reset score</button>
+</div>
+<div id="qbox"></div>
+<div id="qgraph" class="graph" hidden></div>
+<button class="next" id="next">New question →</button>
+</section>
+
+<section id="graph" hidden>
+<div class="card"><p>Drag the <b>a</b>, <b>h</b> and <b>k</b> sliders to see how each one moves y = a(x − h)² + k. Type any other equation in a new line to graph it too.</p></div>
+<div id="calc" class="graph big"><p class="msg">Loading Desmos…</p></div>
 </section>
 </main>
 <script>
-const Q=[
-{p:"What is the vertex of y = 2(x − 3)² + 5?",o:["(3, 5)","(−3, 5)","(3, −5)","(2, 5)"],a:0,e:"In y = a(x − h)² + k the vertex is (h, k) = (3, 5)."},
-{p:"What is the axis of symmetry of y = x² − 8x + 7?",o:["x = 4","x = −4","x = 8","x = 7"],a:0,e:"x = −b/(2a) = 8/2 = 4."},
-{p:"Solve x² − 5x + 6 = 0.",o:["x = 2 or x = 3","x = −2 or x = −3","x = 1 or x = 6","x = −1 or x = 6"],a:0,e:"Factor: (x − 2)(x − 3) = 0, so x = 2 or x = 3."},
-{p:"How many real zeros does y = 2x² + 3x + 5 have?",o:["None, D = −31","Two, D = 49","One, D = 0","Two, D = 31"],a:0,e:"D = 3² − 4(2)(5) = 9 − 40 = −31. D is negative, so there are no real zeros."},
-{p:"Solve x² + 4x − 1 = 0 using the quadratic formula.",o:["x = −2 ± √5","x = 2 ± √5","x = −4 ± √5","x = −2 ± √3"],a:0,e:"x = (−4 ± √(16 + 4)) / 2 = (−4 ± √20) / 2 = −2 ± √5."},
-{p:"Write y = x² + 6x + 4 in vertex form.",o:["y = (x + 3)² − 5","y = (x + 3)² + 13","y = (x − 3)² − 5","y = (x + 6)² − 32"],a:0,e:"Half of 6 is 3. y = (x + 3)² − 9 + 4 = (x + 3)² − 5. Vertex is (−3, −5)."},
-{p:"A parabola has vertex (1, 4) and passes through (0, 2). What is its equation?",o:["y = −2(x − 1)² + 4","y = 2(x − 1)² + 4","y = −2(x + 1)² + 4","y = −(x − 1)² + 4"],a:0,e:"Sub (0, 2) into y = a(x − 1)² + 4: 2 = a + 4, so a = −2."},
-{p:"A table has x = 0, 1, 2, 3 and y = 1, 3, 9, 19. What is a in y = ax² + bx + c?",o:["2","4","1","6"],a:0,e:"First differences: 2, 6, 10. Second differences: 4, 4. Since 2nd difference = 2a, a = 2."},
-{p:"What is the range of y = −(x + 2)² + 7?",o:["y ≤ 7","y ≥ 7","y ≤ −2","y ≥ −2"],a:0,e:"It opens down (a = −1) with vertex (−2, 7), so the max y-value is 7."},
-{p:"A ball’s height is h = −5t² + 20t + 1 (metres, seconds). What is its maximum height?",o:["21 m","20 m","41 m","1 m"],a:0,e:"t = −20/(2(−5)) = 2 s. h = −5(4) + 40 + 1 = 21 m."},
-{p:"What is the vertex of y = (x − 4)(x + 2)?",o:["(1, −9)","(−1, −9)","(1, 9)","(3, −8)"],a:0,e:"Zeros are 4 and −2, so x = (4 − 2)/2 = 1. y = (1 − 4)(1 + 2) = −9."},
-{p:"Describe the transformations of y = −½(x + 4)² − 1 from y = x².",o:["Reflect in x-axis, compress by ½, left 4, down 1","Reflect in x-axis, stretch by 2, right 4, down 1","Compress by ½, right 4, up 1","Reflect in y-axis, compress by ½, left 4, down 1"],a:0,e:"a = −½ reflects and compresses, (x + 4) moves left 4, −1 moves down 1."}
-];
-let done=0,right=0;
-function show(id){for(const s of ['formulas','practice'])document.getElementById(s).hidden=s!==id;
-document.getElementById('t1').setAttribute('aria-selected',id==='formulas');
-document.getElementById('t2').setAttribute('aria-selected',id==='practice');window.scrollTo(0,0)}
-function upd(){document.getElementById('score').textContent='Score: '+right+' / '+done+' of '+Q.length}
-function build(){done=0;right=0;const box=document.getElementById('qs');box.innerHTML='';
-Q.forEach((q,i)=>{
-const idx=q.o.map((t,k)=>k).sort(()=>Math.random()-.5);
+/* ---------- formatting helpers ---------- */
+const M='−';
+const n=v=>v<0?M+(-v):''+v;
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const nz=(lo,hi)=>{let v;do v=rnd(lo,hi);while(!v);return v};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const FR={'0.5':['½','\\frac{1}{2}'],'-0.5':['−½','-\\frac{1}{2}']};
+const aD=a=>a===1?'':a===-1?M:FR[a]?FR[a][0]:n(a);
+const aL=a=>a===1?'':a===-1?'-':FR[a]?FR[a][1]:''+a;
+function poly(a,b,c){let s=(a===1?'':a===-1?M:n(a))+'x²';
+if(b)s+=(b<0?' − ':' + ')+(Math.abs(b)===1?'':Math.abs(b))+'x';
+if(c)s+=(c<0?' − ':' + ')+Math.abs(c);return s}
+function polyL(a,b,c){let s=(a===1?'':a===-1?'-':a)+'x^2';
+if(b)s+=(b<0?'-':'+')+(Math.abs(b)===1?'':Math.abs(b))+'x';
+if(c)s+=(c<0?'-':'+')+Math.abs(c);return 'y='+s}
+const br=h=>h>0?`(x − ${h})`:h<0?`(x + ${-h})`:'x';
+const brL=h=>h>0?`(x-${h})`:h<0?`(x+${-h})`:'x';
+const kt=k=>k>0?` + ${k}`:k<0?` − ${-k}`:'';
+const ktL=k=>k>0?`+${k}`:k<0?`-${-k}`:'';
+const vtx=(a,h,k)=>aD(a)+br(h)+'²'+kt(k);
+const vtxL=(a,h,k)=>'y='+aL(a)+brL(h)+'^2'+ktL(k);
+const pt=(x,y)=>`(${n(x)}, ${n(y)})`;
+const xs=(r,s)=>{const[p,q]=[r,s].sort((u,v)=>u-v);return p===q?`x = ${n(p)}`:`x = ${n(p)} or x = ${n(q)}`};
+const G=(a,b,c,l)=>({a,b,c,l});
+const Gv=(a,h,k)=>G(a,-2*a*h,a*h*h+k,vtxL(a,h,k));
+const Gp=(a,b,c)=>G(a,b,c,polyL(a,b,c));
+// options: correct answer first, then distinct distractors, topped up from more() if needed
+function mc(ok,wrong,more){const s=[ok];for(const w of wrong)if(s.length<4&&!s.includes(w))s.push(w);
+for(let g=0;s.length<4&&g<80;g++){const w=more();if(!s.includes(w))s.push(w)}return s}
+
+/* ---------- question generators ---------- */
+const T={
+easy:[
+()=>{const a=pick([1,2,3,-1,-2,-3]),h=nz(-6,6),k=nz(-9,9);
+return{p:`What is the vertex of y = ${vtx(a,h,k)}?`,
+o:mc(pt(h,k),[pt(-h,k),pt(h,-k),pt(-h,-k)],()=>pt(nz(-6,6),nz(-9,9))),
+e:`In y = a(x − h)² + k the vertex is (h, k). ${br(h)} means h = ${n(h)}, so the vertex is ${pt(h,k)}.`,g:Gv(a,h,k)}},
+
+()=>{const a=pick([1,2,-1,-2,3]),h=nz(-7,7),k=nz(-9,9);
+return{p:`What is the axis of symmetry of y = ${vtx(a,h,k)}?`,
+o:mc(`x = ${n(h)}`,[`x = ${n(-h)}`,`x = ${n(k)}`,`y = ${n(k)}`],()=>`x = ${n(nz(-9,9))}`),
+e:`The axis of symmetry is the vertical line through the vertex: x = h. ${br(h)} means h = ${n(h)}.`,g:Gv(a,h,k)}},
+
+()=>{const a=pick([1,2,-1,3]);let r,s;do{r=nz(-8,8);s=nz(-8,8)}while(r===s||r===-s);
+return{p:`What are the zeros of y = ${aD(a)}${br(r)}${br(s)}?`,
+o:mc(xs(r,s),[xs(-r,-s),xs(r,-s),xs(-r,s)],()=>xs(nz(-8,8),nz(-8,8))),
+e:`Set each bracket to zero. ${br(r)} = 0 gives x = ${n(r)}, and ${br(s)} = 0 gives x = ${n(s)}.`,
+g:G(a,-a*(r+s),a*r*s,'y='+aL(a)+brL(r)+brL(s))}},
+
+()=>{const a=nz(-3,3),b=nz(-9,9),c=nz(-12,12);
+return{p:`What is the y-intercept of y = ${poly(a,b,c)}?`,
+o:mc(pt(0,c),[pt(c,0),pt(0,-c),pt(0,b)],()=>pt(0,nz(-12,12))),
+e:`The y-intercept is where x = 0. Every x term becomes 0, leaving y = c = ${n(c)}.`,g:Gp(a,b,c)}},
+
+()=>{const a=pick([1,2,3,-1,-2,-3]),h=nz(-6,6),k=nz(-9,9),w=a>0?'minimum':'maximum';
+return{p:`What is the ${w} value of y = ${vtx(a,h,k)}?`,
+o:mc(n(k),[n(-k),n(h),n(-h)],()=>n(nz(-9,9))),
+e:`a = ${n(a)} is ${a>0?'positive, so the parabola opens up and has a minimum':'negative, so the parabola opens down and has a maximum'}. That value is k, the y-coordinate of the vertex: ${n(k)}.`,g:Gv(a,h,k)}},
+
+()=>{const a=nz(-4,4),b=rnd(-8,8),c=rnd(-9,9),u=a>0;
+const U='Opens up, has a minimum',Dn='Opens down, has a maximum';
+return{p:`Which is true for y = ${poly(a,b,c)}?`,
+o:[u?U:Dn,u?Dn:U,'Opens up, has a maximum','Opens down, has a minimum'],
+e:`a = ${n(a)} is ${u?'positive, so the parabola opens up and its vertex is a minimum':'negative, so the parabola opens down and its vertex is a maximum'}.`,g:Gp(a,b,c)}}
+],
+medium:[
+()=>{const a=pick([1,2,-1,-2,3]),h=nz(-5,5),b=-2*a*h,c=rnd(-9,9);
+return{p:`What is the axis of symmetry of y = ${poly(a,b,c)}?`,
+o:mc(`x = ${n(h)}`,[`x = ${n(-h)}`,`x = ${n(b)}`,`x = ${n(-b)}`],()=>`x = ${n(nz(-9,9))}`),
+e:`x = −b / (2a) = ${n(-b)} / ${a<0?'('+n(2*a)+')':2*a} = ${n(h)}.`,g:Gp(a,b,c)}},
+
+()=>{let r,s;do{r=nz(-7,7);s=nz(-7,7)}while(r===s);const b=-(r+s),c=r*s;
+return{p:`Solve ${poly(1,b,c)} = 0.`,
+o:mc(xs(r,s),[xs(-r,-s),xs(r,-s),xs(-r,s)],()=>xs(nz(-7,7),nz(-7,7))),
+e:`Find two numbers that multiply to ${n(c)} and add to ${n(b)}: ${n(-r)} and ${n(-s)}. So ${br(r)}${br(s)} = 0, giving ${xs(r,s)}.`,g:Gp(1,b,c)}},
+
+()=>{const t=rnd(0,2);let a,b,c;
+if(t===1){a=pick([1,2,-1,3]);const h=nz(-4,4);b=-2*a*h;c=a*h*h}
+else{let d;do{a=nz(-3,3);b=rnd(-9,9);c=nz(-9,9);d=b*b-4*a*c}while(t===0?d<=0:d>=0)}
+const D=b*b-4*a*c,ans=D>0?'Two':D===0?'One':'None';
+return{p:`How many real zeros does y = ${poly(a,b,c)} have?`,
+o:[ans,...['Two','One','None'].filter(x=>x!==ans)],
+e:`D = b² − 4ac = (${n(b)})² − 4(${n(a)})(${n(c)}) = ${n(D)}. ${D>0?'D > 0, so there are two real zeros.':D===0?'D = 0, so there is exactly one real zero: the vertex sits on the x-axis.':'D < 0, so there are no real zeros.'}`,g:Gp(a,b,c)}},
+
+()=>{const a=pick([1,-1,2,-2]);let r,s;do{r=nz(-7,7);s=nz(-7,7)}while(r===s||(r+s)%2);
+const h=(r+s)/2,k=a*(h-r)*(h-s);
+return{p:`What is the vertex of y = ${aD(a)}${br(r)}${br(s)}?`,
+o:mc(pt(h,k),[pt(-h,k),pt(h,-k),pt(-h,-k)],()=>pt(nz(-6,6),nz(-20,20))),
+e:`The zeros are ${n(r)} and ${n(s)}, so the axis is x = (${n(r)}${kt(s)}) / 2 = ${n(h)}. Sub x = ${n(h)} back in to get y = ${n(k)}. The vertex is ${pt(h,k)}.`,
+g:G(a,-a*(r+s),a*r*s,'y='+aL(a)+brL(r)+brL(s))}},
+
+()=>{const a=pick([1,2,-1,-2,3,-3]),h=nz(-6,6),k=nz(-9,9),ge=`y ≥ ${n(k)}`,le=`y ≤ ${n(k)}`;
+return{p:`What is the range of y = ${vtx(a,h,k)}?`,
+o:mc(a>0?ge:le,[a>0?le:ge,`y ≥ ${n(h)}`,`y ≤ ${n(h)}`],()=>`y ${pick(['≥','≤'])} ${n(nz(-9,9))}`),
+e:`a = ${n(a)}, so it opens ${a>0?'up':'down'} and the vertex ${pt(h,k)} is the ${a>0?'lowest':'highest'} point. Range: y ${a>0?'≥':'≤'} ${n(k)}.`,g:Gv(a,h,k)}},
+
+()=>{const p=nz(-6,6),c=rnd(-9,9),b=2*p,k=c-p*p;
+return{p:`Write y = ${poly(1,b,c)} in vertex form.`,
+o:mc('y = '+vtx(1,-p,k),['y = '+vtx(1,p,k),'y = '+vtx(1,-p,c+p*p),'y = '+vtx(1,-b,c-b*b)],()=>'y = '+vtx(1,nz(-6,6),nz(-20,20))),
+e:`Half of ${n(b)} is ${n(p)}, and (${n(p)})² = ${p*p}. y = ${br(-p)}² − ${p*p}${kt(c)} = ${vtx(1,-p,k)}. The vertex is ${pt(-p,k)}.`,g:Gp(1,b,c)}},
+
+()=>{const AW=[[2,'vertical stretch by 2'],[3,'vertical stretch by 3'],[0.5,'vertical compression by ½'],[-1,'reflection in the x-axis'],[-2,'reflection in the x-axis, vertical stretch by 2'],[-0.5,'reflection in the x-axis, vertical compression by ½']];
+const A=pick(AW),h=nz(-6,6),k=nz(-8,8);
+const hw=x=>x>0?`right ${x}`:`left ${-x}`,kw=x=>x>0?`up ${x}`:`down ${-x}`;
+const d=(w,hh,kk)=>{const s=`${w}, ${hw(hh)}, ${kw(kk)}`;return s[0].toUpperCase()+s.slice(1)};
+return{p:`Which transformations map y = x² onto y = ${vtx(A[0],h,k)}?`,
+o:mc(d(A[1],h,k),[d(A[1],-h,k),d(A[1],h,-k),d(A[1],-h,-k)],()=>d(pick(AW)[1],pick([h,-h]),pick([k,-k]))),
+e:`a = ${A[0]===-1?'−1':aD(A[0])} gives a ${A[1]}. ${br(h)} shifts ${hw(h)} (the opposite of the sign inside the bracket). k = ${n(k)} shifts ${kw(k)}.`,g:Gv(A[0],h,k)}}
+],
+hard:[
+()=>{const a=nz(-3,3),h=nz(-4,4),k=nz(-6,6),d=pick([-2,-1,1,2]),x=h+d,y=k+a*d*d;
+return{p:`A parabola has vertex ${pt(h,k)} and passes through ${pt(x,y)}. What is its equation?`,
+o:mc('y = '+vtx(a,h,k),['y = '+vtx(-a,h,k),'y = '+vtx(a,-h,k),'y = '+vtx(-a,-h,k)],()=>'y = '+vtx(nz(-4,4),h,k)),
+e:`Start with y = a${br(h)}²${kt(k)}. Sub ${pt(x,y)}: ${n(y)} = a(${n(d)})²${kt(k)}, so ${d*d===1?`a = ${n(y-k)}`:`${n(y-k)} = ${d*d}a and a = ${n(a)}`}.`,g:Gv(a,h,k)}},
+
+()=>{const S=[2,3,5,6,7,10,11,13],p=nz(-5,5),m=pick(S),b=2*p,c=p*p-m;let m2;do m2=pick(S);while(m2===m);
+const f=(u,v)=>`x = ${n(u)} ± √${v}`;
+return{p:`Solve ${poly(1,b,c)} = 0 using the quadratic formula.`,
+o:mc(f(-p,m),[f(p,m),f(-b,m),f(-p,m2)],()=>f(nz(-6,6),m)),
+e:`D = (${n(b)})² − 4(1)(${n(c)}) = ${4*m} = 4 × ${m}, so √D = 2√${m}. x = (${n(-b)} ± 2√${m}) / 2 = ${n(-p)} ± √${m}.`,g:Gp(1,b,c)}},
+
+()=>{const j=rnd(1,4),b=10*j,c=rnd(1,30),H=c+5*j*j;
+return{p:`A ball’s height is h = ${poly(-5,b,c).replace(/x/g,'t')} (metres, seconds). What is its maximum height?`,
+o:mc(`${H} m`,[`${c+10*j*j} m`,`${b+c} m`,`${5*j*j} m`],()=>`${H+nz(-6,6)} m`),
+e:`t = −b / (2a) = ${n(-b)} / (−10) = ${j} s. h = −5(${j})² + ${b}(${j}) + ${c} = ${H} m.`,g:Gp(-5,b,c)}},
+
+()=>{const a=nz(-3,3),b=rnd(-4,4),c=rnd(-5,5),Y=[0,1,2,3].map(x=>a*x*x+b*x+c),F=[Y[1]-Y[0],Y[2]-Y[1],Y[3]-Y[2]],S=2*a;
+return{p:`A table has x = 0, 1, 2, 3 and y = ${Y.map(n).join(', ')}. What is a in y = ax² + bx + c?`,
+o:mc(n(a),[n(2*a),n(-a),n(F[0])],()=>n(nz(-6,6))),
+e:`First differences: ${F.map(n).join(', ')}. Second differences: ${n(S)}, ${n(S)}. The 2nd difference is 2a, so a = ${n(S)} / 2 = ${n(a)}.`,g:Gp(a,b,c)}},
+
+()=>{const a=pick([2,3,-2,-3,-1]),h=nz(-4,4),k=nz(-9,9),b=-2*a*h,c=a*h*h+k;
+return{p:`Write y = ${poly(a,b,c)} in vertex form.`,
+o:mc('y = '+vtx(a,h,k),['y = '+vtx(a,-h,k),'y = '+vtx(a,h,c-h*h),'y = '+vtx(a,h,c)],()=>'y = '+vtx(a,nz(-5,5),nz(-12,12))),
+e:`Factor ${n(a)} out of the x terms: y = ${aD(a)}(${poly(1,-2*h,0)})${kt(c)}. Complete the square inside: ${poly(1,-2*h,0)} = ${br(h)}² − ${h*h}. Multiply back out: y = ${aD(a)}${br(h)}²${kt(-a*h*h)}${kt(c)} = ${vtx(a,h,k)}.`,g:Gp(a,b,c)}},
+
+()=>{const a=pick([2,3,-2,-3]);let r,s;do{r=nz(-6,6);s=nz(-6,6)}while(r===s||r===-s);const b=-a*(r+s),c=a*r*s;
+return{p:`Find the zeros of y = ${poly(a,b,c)}.`,
+o:mc(xs(r,s),[xs(-r,-s),xs(r,-s),xs(-r,s)],()=>xs(nz(-6,6),nz(-6,6))),
+e:`Take out the common factor first: y = ${aD(a)}(${poly(1,-(r+s),r*s)}) = ${aD(a)}${br(r)}${br(s)}. So ${xs(r,s)}.`,g:Gp(a,b,c)}}
+]};
+
+/* ---------- practice UI ---------- */
+const $=id=>document.getElementById(id);
+const diff=$('diff'),qbox=$('qbox'),qg=$('qgraph');
+const LV={easy:'Easy',medium:'Medium',hard:'Hard'};
+let done=0,right=0,last='',cur=null,graphOpen=false;
+try{const s=localStorage.getItem('qr-diff');if(s&&[...diff.options].some(o=>o.value===s))diff.value=s;else diff.value='medium'}catch(e){diff.value='medium'}
+
+function upd(){$('score').textContent=`Score: ${right} / ${done}`}
+function resetScore(){done=0;right=0;upd();nextQ()}
+function gen(){let lv=diff.value==='mixed'?pick(['easy','medium','hard']):diff.value;const L=T[lv];let i;
+do i=rnd(0,L.length-1);while(L.length>1&&lv+i===last);last=lv+i;const q=L[i]();q.lv=lv;return q}
+
+function nextQ(){const q=cur=gen();qg.hidden=true;
 const d=document.createElement('div');d.className='card q';
-d.innerHTML='<p class="p">'+(i+1)+'. '+q.p+'</p><div class="opts"></div>';
-const ob=d.querySelector('.opts');
+d.innerHTML='<span class="tag"></span><p class="p"></p><div class="opts"></div>';
+d.querySelector('.tag').textContent=LV[q.lv];d.querySelector('.p').textContent=q.p;
+const ob=d.querySelector('.opts'),idx=shuffle(q.o.map((_,k)=>k));
 idx.forEach(k=>{const b=document.createElement('button');b.textContent=q.o[k];
-b.onclick=()=>{ob.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(idx[j]===q.a)x.classList.add('ok')});
-done++;if(k===q.a)right++;else b.classList.add('bad');
-const e=document.createElement('div');e.className='exp';e.textContent=q.e;d.appendChild(e);upd()};
+b.onclick=()=>{ob.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(idx[j]===0)x.classList.add('ok')});
+done++;if(k===0)right++;else b.classList.add('bad');upd();
+const e=document.createElement('div');e.className='exp';e.textContent=q.e;d.appendChild(e);
+const row=document.createElement('div');row.className='row';
+const gb=document.createElement('button');gb.className='btn';
+const lab=()=>gb.textContent=graphOpen?'Hide graph':'Show on Desmos';lab();
+gb.onclick=()=>{graphOpen=!graphOpen;lab();graphOpen?openQGraph():qg.hidden=true};
+row.appendChild(gb);d.appendChild(row);
+if(graphOpen)openQGraph();$('next').focus({preventScroll:true})};
 ob.appendChild(b)});
-box.appendChild(d)});upd()}
-build();
+qbox.replaceChildren(d)}
+
+diff.onchange=()=>{try{localStorage.setItem('qr-diff',diff.value)}catch(e){}nextQ()};
+$('next').onclick=()=>{nextQ();qbox.scrollIntoView({block:'nearest'})};
+
+/* ---------- tabs ---------- */
+const TABS=['formulas','practice','graph'];
+function show(id){TABS.forEach(s=>{$(s).hidden=s!==id;$('t-'+s).setAttribute('aria-selected',s===id)});
+window.scrollTo(0,0);if(id==='graph')initGraph()}
+
+/* ---------- Desmos ---------- */
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+let dP=null;
+function desmos(){return dP||(dP=new Promise((ok,no)=>{const s=document.createElement('script');
+s.src='https://www.desmos.com/api/v1.11/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6';
+s.onload=()=>window.Desmos?ok(window.Desmos):no();s.onerror=()=>{dP=null;s.remove();no()};document.head.appendChild(s)}))}
+const fail=el=>{el.innerHTML='<p class="msg">Couldn’t load Desmos. Check your internet connection and try again.</p>'};
+const fx=v=>+v.toFixed(3);
+
+let qc=null;
+async function openQGraph(){const q=cur;qg.hidden=false;let D;
+try{D=await desmos()}catch(e){fail(qg);return}
+if(cur!==q||qg.hidden)return;
+if(!qc){qg.replaceChildren();qc=D.GraphingCalculator(qg,{expressions:false,settingsMenu:false,keypad:false,border:false,invertedColors:dark()})}
+qc.resize();qc.setBlank();
+const{a,b,c,l}=q.g,h=-b/(2*a),k=a*h*h+b*h+c,disc=b*b-4*a*c,X=[h,0],Y=[k,c,0];
+qc.setExpression({id:'f',latex:l,color:D.Colors.BLUE});
+qc.setExpression({id:'v',latex:`(${fx(h)},${fx(k)})`,color:D.Colors.RED,label:'vertex',showLabel:true});
+if(disc>=0){const r=Math.sqrt(disc),Z=disc===0?[h]:[(-b-r)/(2*a),(-b+r)/(2*a)];
+Z.forEach((z,i)=>{X.push(z);qc.setExpression({id:'z'+i,latex:`(${fx(z)},0)`,color:D.Colors.GREEN,label:'zero',showLabel:true})})}
+qc.setMathBounds({left:Math.min(...X)-3,right:Math.max(...X)+3,bottom:Math.min(...Y)-3,top:Math.max(...Y)+3});
+qg.scrollIntoView({block:'nearest',behavior:'smooth'})}
+
+let gc=null,gLoading=false;
+async function initGraph(){if(gc){gc.resize();return}if(gLoading)return;gLoading=true;const el=$('calc');let D;
+try{D=await desmos()}catch(e){fail(el);gLoading=false;return}
+el.replaceChildren();
+gc=D.GraphingCalculator(el,{keypad:true,border:false,invertedColors:dark()});
+gc.setExpressions([
+{id:'q',latex:'y=a(x-h)^2+k',color:D.Colors.BLUE},
+{id:'a',latex:'a=1',sliderBounds:{min:-5,max:5,step:0.5}},
+{id:'h',latex:'h=0',sliderBounds:{min:-10,max:10,step:1}},
+{id:'k',latex:'k=0',sliderBounds:{min:-10,max:10,step:1}},
+{id:'v',latex:'(h,k)',color:D.Colors.RED,label:'vertex',showLabel:true},
+{id:'p',latex:'y=x^2',color:D.Colors.BLACK,lineStyle:D.Styles.DASHED,lineWidth:1.5}
+]);
+gc.setMathBounds({left:-10,right:10,bottom:-10,top:10});gLoading=false}
+
+nextQ();upd();
 </script>
 </body>
 </html>
