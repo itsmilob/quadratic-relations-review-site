@@ -70,7 +70,6 @@ td,th{border:1px solid var(--grid);padding:6px 8px;text-align:left}
 <div class="card"><h3>Domain and range</h3><p>Domain: all real numbers.</p><p>Range: y ≤ k if it opens down, y ≥ k if it opens up.</p></div>
 
 <h2>Solving</h2>
-<div class="card"><h3>Quadratic formula</h3><span class="f">x = (−b ± √(b² − 4ac)) / 2a</span></div>
 <div class="card"><h3>Discriminant</h3><span class="f">D = b² − 4ac</span><p>D &gt; 0: two zeros. D = 0: one zero. D &lt; 0: no real zeros.</p></div>
 <div class="card"><h3>Completing the square</h3><p>y = x² + bx + c becomes</p><span class="f">y = (x + b/2)² + c − (b/2)²</span><p>Works when a = 1. If not, factor a out of the x-terms first.</p></div>
 
@@ -219,12 +218,6 @@ hard:[
 return{p:`A parabola has vertex ${pt(h,k)} and passes through ${pt(x,y)}. What is its equation?`,
 o:mc('y = '+vtx(a,h,k),['y = '+vtx(-a,h,k),'y = '+vtx(a,-h,k),'y = '+vtx(-a,-h,k)],()=>'y = '+vtx(nz(-4,4),h,k)),
 e:`Start with y = a${br(h)}²${kt(k)}. Sub ${pt(x,y)}: ${n(y)} = a(${n(d)})²${kt(k)}, so ${d*d===1?`a = ${n(y-k)}`:`${n(y-k)} = ${d*d}a and a = ${n(a)}`}.`,g:Gv(a,h,k)}},
-
-()=>{const S=[2,3,5,6,7,10,11,13],p=nz(-5,5),m=pick(S),b=2*p,c=p*p-m;let m2;do m2=pick(S);while(m2===m);
-const f=(u,v)=>`x = ${n(u)} ± √${v}`;
-return{p:`Solve ${poly(1,b,c)} = 0 using the quadratic formula.`,
-o:mc(f(-p,m),[f(p,m),f(-b,m),f(-p,m2)],()=>f(nz(-6,6),m)),
-e:`D = (${n(b)})² − 4(1)(${n(c)}) = ${4*m} = 4 × ${m}, so √D = 2√${m}. x = (${n(-b)} ± 2√${m}) / 2 = ${n(-p)} ± √${m}.`,g:Gp(1,b,c)}},
 
 ()=>{const j=rnd(1,4),b=10*j,c=rnd(1,30),H=c+5*j*j;
 return{p:`A ball’s height is h = ${poly(-5,b,c).replace(/x/g,'t')} (metres, seconds). What is its maximum height?`,
