@@ -69,8 +69,16 @@ td,th{border:1px solid var(--grid);padding:6px 8px;text-align:left}
 button,select,.pad,.pad *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pad textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body.drawing,body.drawing *{-webkit-user-select:none!important;user-select:none!important}
-.typearea textarea{display:block;width:100%;min-height:170px;resize:vertical;font-family:'Cambria Math',Georgia,serif;font-size:1.25rem;line-height:1.5;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.typearea textarea:focus{outline:3px solid var(--hi);outline-offset:1px}
+.smart{position:relative;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+.smart:focus-within{outline:3px solid var(--hi);outline-offset:1px}
+.smart textarea,.mirror{font-family:'Cambria Math',Georgia,serif;font-size:1.25rem;line-height:1.5;padding:10px 12px;margin:0;border:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;letter-spacing:normal;tab-size:4}
+.smart textarea{position:relative;z-index:1;display:block;width:100%;min-height:170px;background:transparent;color:var(--ink);resize:none;overflow:hidden;border-radius:10px;outline:none;-webkit-appearance:none;appearance:none}
+.mirror{position:absolute;inset:0;color:transparent;overflow:hidden;pointer-events:none}
+.gh{display:inline-block;width:0;white-space:nowrap;overflow:visible}
+.gh>span{padding-left:.5em;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:.95rem;font-weight:600}
+.g-ans{color:#c77a00}.g-ok{color:var(--ok)}.g-bad{color:var(--bad)}.g-info{color:var(--mute)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .g-ans{color:var(--hi)}}
+:root[data-theme="dark"] .g-ans{color:var(--hi)}
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:8px}
 .keys button{font-family:'Cambria Math',Georgia,serif;font-size:1.15rem;height:42px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer;touch-action:manipulation}
 .keys button:active{background:var(--hi);color:#12263f}
@@ -92,6 +100,14 @@ body.drawing,body.drawing *{-webkit-user-select:none!important;user-select:none!
 <div class="card"><h3>Standard form</h3><span class="f">y = ax² + bx + c</span><p>y-intercept is c. Opens up if a &gt; 0, down if a &lt; 0.</p></div>
 <div class="card"><h3>Vertex form</h3><span class="f">y = a(x − h)² + k</span><p>Vertex is (h, k). Axis of symmetry is x = h.</p></div>
 <div class="card"><h3>Factored form</h3><span class="f">y = a(x − r)(x − s)</span><p>Zeros (x-intercepts) are r and s.</p></div>
+
+<h2>Intercepts</h2>
+<div class="card"><h3>y-intercept</h3><span class="f">Set x = 0</span><p>Standard form: the y-intercept is c, so the point is (0, c).</p><p>Vertex form: y = a(0 − h)² + k = ah² + k.</p><p>Factored form: y = a(0 − r)(0 − s) = a·r·s.</p><p>Example: y = 2(x − 3)² − 5 → y = 2(9) − 5 = 13, so (0, 13).</p></div>
+<div class="card"><h3>Zeros (x-intercepts)</h3><span class="f">Set y = 0 and solve for x</span><p>The zeros, roots and x-intercepts are the same thing: where the parabola crosses the x-axis. Write the answers as points (r, 0) and (s, 0).</p></div>
+<div class="card"><h3>Zeros from factored form</h3><span class="f">a(x − r)(x − s) = 0 → x = r or x = s</span><p>Set each bracket equal to 0. Watch the signs: (x + 4) = 0 gives x = −4.</p></div>
+<div class="card"><h3>Zeros from standard form</h3><p>Factor first, then set each bracket to 0.</p><span class="f">x² − 5x + 6 = 0 → (x − 2)(x − 3) = 0 → x = 2, 3</span><p>Look for two numbers that multiply to c and add to b. If there is a common factor, take it out first: 2x² − 10x + 12 = 2(x² − 5x + 6).</p></div>
+<div class="card"><h3>Zeros from vertex form</h3><p>Isolate the bracket, then square root both sides (remember ±).</p><span class="f">a(x − h)² + k = 0 → (x − h)² = −k/a → x = h ± √(−k/a)</span><p>Example: 2(x − 3)² − 8 = 0 → (x − 3)² = 4 → x − 3 = ±2 → x = 1 or x = 5.</p><p>If −k/a is negative there are no zeros: the parabola never reaches the x-axis.</p></div>
+<div class="card"><h3>How many zeros?</h3><p>Two if the vertex is below the x-axis and it opens up, or the vertex is above the x-axis and it opens down. One if the vertex is on the x-axis (k = 0). None otherwise.</p></div>
 
 <h2>Key features</h2>
 <div class="card"><h3>Axis of symmetry and vertex</h3><span class="f">x = −b / (2a)</span><p>Sub this x into the equation to get the y-coordinate of the vertex.</p></div>
@@ -135,13 +151,17 @@ body.drawing,body.drawing *{-webkit-user-select:none!important;user-select:none!
 <button class="tb" id="eraser" aria-pressed="false">Eraser</button>
 <button class="tb" id="undo">Undo</button>
 </div>
+<div class="tools" id="typeTools" hidden>
+<button class="tb" id="smartBtn" aria-pressed="true">Smart math</button>
+</div>
 <button class="tb" id="padClear">Clear</button>
 </div>
 <div class="canvaswrap" id="drawArea"><canvas id="cv" aria-label="Drawing area for working out the question"></canvas></div>
 <div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the drawing area" tabindex="0"><span></span>Drag to resize</div>
 <div class="typearea" id="typeArea" hidden>
-<textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type your working here…"></textarea>
+<div class="smart"><div class="mirror" id="mirror" aria-hidden="true"></div><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Type your working here… try 2(3)² − 5 =   or   x² − 5x + 6 = 0"></textarea></div>
 <div class="keys" id="keys"></div>
+<p class="hint" id="smartHint"><b>Smart math:</b> end a line with <b>=</b> to get the answer (press Tab to fill it in). Write a whole line like 2(3)² + 1 = 19 or (x + 2)(x + 3) = x² + 5x + 6 to check it. Write x² − 5x + 6 = 0 to solve it. Write y = x² − 6x + 5 to see its vertex and zeros. Lines like a = 2 or f(x) = … save a value or function for the lines below. On iPad you can also write in the box with Apple Pencil (Scribble).</p>
 <p class="hint">Shortcuts: ^2 → ²&nbsp; ^3 → ³&nbsp; sqrt → √&nbsp; +- → ±&nbsp; &lt;= → ≤&nbsp; &gt;= → ≥&nbsp; != → ≠&nbsp; * → ×</p>
 </div>
 <p class="hint" id="drawHint">Draw with a finger, Apple Pencil, or mouse. While you use a pencil, touches from your hand are ignored. Drag the bar under the box to make it taller or shorter. Your work clears when you get a new question.</p>
@@ -421,15 +441,15 @@ document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{penColor=b.dataset.c;
 $('eraser').onclick=()=>{erasing=!erasing;setToolUI()};
 function setToolUI(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',!erasing&&b.dataset.c===penColor));$('eraser').setAttribute('aria-pressed',erasing)}
 $('undo').onclick=()=>{strokes.pop();redraw()};
-function clearPad(){strokes=[];curS=null;redraw();ta.value=''}
-$('padClear').onclick=()=>{if(padMode==='draw'){strokes=[];curS=null;redraw()}else{ta.value='';ta.focus()}};
+function clearPad(){strokes=[];curS=null;redraw();ta.value='';renderSmart()}
+$('padClear').onclick=()=>{if(padMode==='draw'){strokes=[];curS=null;redraw()}else{ta.value='';renderSmart();ta.focus()}};
 
 // typing + symbol keypad
 const KEYS=['²','³','√','±','−','×','÷','(',')','≤','≥','≠','≈','π','½','→','∴','x²'];
 KEYS.forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.setAttribute('aria-label','Insert '+k);
 const keep=e=>e.preventDefault(); // keep the caret (and the iPad keyboard) in the text box
 b.addEventListener('pointerdown',keep);b.addEventListener('mousedown',keep);
-b.onclick=()=>{const s=ta.selectionStart,en=ta.selectionEnd;ta.setRangeText(k,s,en,'end');ta.focus()};
+b.onclick=()=>{const s=ta.selectionStart,en=ta.selectionEnd;ta.setRangeText(k,s,en,'end');ta.focus();ta.dispatchEvent(new Event('input'))};
 $('keys').appendChild(b)});
 const AR=[[/\^2/g,'²'],[/\^3/g,'³'],[/sqrt/g,'√'],[/\+-/g,'±'],[/<=/g,'≤'],[/>=/g,'≥'],[/!=/g,'≠'],[/\*/g,'×']];
 const subst=s=>AR.reduce((t,[r,v])=>t.replace(r,v),s);
@@ -438,11 +458,166 @@ if(A+B!==ta.value){ta.value=A+B;ta.setSelectionRange(A.length,A.length)}});
 
 let padMode='draw';
 function setMode(m){padMode=m;const d=m==='draw';$('m-draw').setAttribute('aria-pressed',d);$('m-type').setAttribute('aria-pressed',!d);
-drawArea.hidden=!d;$('grip').hidden=!d;$('drawTools').hidden=!d;$('drawHint').hidden=!d;$('typeArea').hidden=d;
+drawArea.hidden=!d;$('grip').hidden=!d;$('drawTools').hidden=!d;$('drawHint').hidden=!d;$('typeArea').hidden=d;$('typeTools').hidden=d;if(!d)renderSmart();
 try{localStorage.setItem('qr-pad',m)}catch(e){}if(d)fitCanvas()}
 $('m-draw').onclick=()=>setMode('draw');$('m-type').onclick=()=>{setMode('type');ta.focus()};
-try{if(localStorage.getItem('qr-pad')==='type')setMode('type')}catch(e){}
 
+
+/* ---------- smart math (Type box) ---------- */
+const Smart=(()=>{
+const RES=['sqrt','abs','pi'];
+function lex(s){
+s=s.replace(/[−–]/g,'-').replace(/[×·∙*]/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3')
+.replace(/½/g,'(1/2)').replace(/¼/g,'(1/4)').replace(/¾/g,'(3/4)').replace(/π/g,' pi ');
+const t=[];let i=0;
+while(i<s.length){const c=s[i];
+if(/\s/.test(c)){i++;continue}
+if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const w=s.slice(i,j);if(w.split('.').length>2||w==='.')throw 0;t.push({k:'n',v:parseFloat(w)});i=j;continue}
+if(/[a-zA-Z]/.test(c)){let j=i;while(j<s.length&&/[a-zA-Z]/.test(s[j]))j++;let w=s.slice(i,j);
+while(w){const r=RES.find(r=>w.startsWith(r));
+if(r){t.push(r==='pi'?{k:'n',v:Math.PI,c:1}:{k:r==='sqrt'?'√':'abs'});w=w.slice(r.length)}else{t.push({k:'i',v:w[0]});w=w.slice(1)}}
+i=j;continue}
+if('+-*/^()|±√'.includes(c)){t.push({k:c});i++;continue}
+throw 0}
+return t}
+
+function parse(src,env){const t=lex(src);if(!t.length)throw 0;let p=0;
+const is=k=>t[p]&&t[p].k===k,nx=()=>t[p++];
+const starts=()=>{const x=t[p];if(!x||!['n','i','(','√','abs'].includes(x.k))return false;if(x.k==='n'&&!x.c&&t[p-1]&&t[p-1].k==='n'&&!t[p-1].c)throw 0;return true};
+function expr(){let l=term();while(is('+')||is('-')||is('±')){const o=nx().k;l={o,a:l,b:term()}}return l}
+function term(){let l=unary();for(;;){if(is('*')||is('/')){const o=nx().k;l={o,a:l,b:unary()}}else if(starts())l={o:'*',a:l,b:power()};else break}return l}
+function unary(){if(is('-')){nx();return{o:'neg',a:unary()}}if(is('+')){nx();return unary()}if(is('±')){nx();return{o:'pm',a:unary()}}return power()}
+function power(){const b=atom();if(is('^')){nx();return{o:'^',a:b,b:unary()}}return b}
+function atom(){const x=nx();if(!x)throw 0;
+if(x.k==='n')return{o:'n',v:x.v};
+if(x.k==='i'){if(env.funcs[x.v]&&is('(')){nx();const a=expr();if(!is(')'))throw 0;nx();return{o:'call',f:x.v,a}}return{o:'v',v:x.v}}
+if(x.k==='('){const e=expr();if(!is(')'))throw 0;nx();return e}
+if(x.k==='|'){const e=expr();if(!is('|'))throw 0;nx();return{o:'abs',a:e}}
+if(x.k==='√')return{o:'sqrt',a:atom()};
+if(x.k==='abs'){if(!is('('))throw 0;nx();const e=expr();if(!is(')'))throw 0;nx();return{o:'abs',a:e}}
+throw 0}
+const e=expr();if(p<t.length)throw 0;return e}
+
+const uniq=a=>{const o=[];for(const v of a)if(!o.some(w=>Math.abs(w-v)<1e-12))o.push(v);if(o.length>8)throw 0;return o};
+const ok=v=>{if(!Number.isFinite(v))throw{bad:1};return v};
+function ev(nd,env,sc,d){if(d>60)throw 0;const E=x=>ev(x,env,sc,d+1);
+switch(nd.o){
+case 'n':return[nd.v];
+case 'v':{if(sc&&nd.v in sc)return[sc[nd.v]];const df=env.vars[nd.v];
+if(df){if(df.busy)throw{free:nd.v};df.busy=1;try{return E(df.ast)}finally{df.busy=0}}throw{free:nd.v}}
+case 'call':{const f=env.funcs[nd.f];return uniq(E(nd.a).flatMap(v=>ev(f.ast,env,Object.assign({},sc,{[f.p]:v}),d+1)))}
+case 'neg':return E(nd.a).map(v=>-v);
+case 'pm':return uniq(E(nd.a).flatMap(v=>[v,-v]));
+case 'sqrt':return E(nd.a).map(v=>{if(v<-1e-12)throw{neg:1};return Math.sqrt(Math.max(0,v))});
+case 'abs':return E(nd.a).map(Math.abs)}
+const A=E(nd.a),B=E(nd.b),r=[];
+for(const x of A)for(const y of B){switch(nd.o){
+case '+':r.push(x+y);break;case '-':r.push(x-y);break;case '*':r.push(x*y);break;
+case '/':if(Math.abs(y)<1e-15)throw{div:1};r.push(x/y);break;
+case '^':r.push(ok(Math.pow(x,y)));break;
+case '±':r.push(x+y,x-y);break}}
+return uniq(r.map(ok))}
+
+// which unknown letters an expression uses (null if it can't be evaluated at all)
+function frees(ast,env){const f=[];
+for(let k=0;k<6;k++){const sc={};f.forEach((v,i)=>sc[v]=1.2345+0.371*i+0.913*k);
+try{ev(ast,env,sc,0);return f}catch(e){if(e&&e.free){if(f.includes(e.free)||f.length>2)return null;f.push(e.free);k--}else if(k>=5)return f}}
+return null}
+const one=(ast,env,sc)=>{const r=ev(ast,env,sc,0);if(r.length!==1)throw 0;return r[0]};
+const snap=v=>{if(Math.abs(v)<1e-10)return 0;const r=Math.round(v);return Math.abs(v-r)<1e-9?r:v};
+// fit a polynomial of degree <= 2 in variable v
+function fit(ast,env,v){try{const F=x=>one(ast,env,{[v]:x});
+const c=F(0),pp=F(1),m=F(-1),a=(pp+m)/2-c,b=(pp-m)/2;
+for(const x of[2,-3,0.5,7]){const y=F(x),g=a*x*x+b*x+c;if(!(Math.abs(y-g)<=1e-7*Math.max(1,Math.abs(y))))return null}
+return{a:snap(a),b:snap(b),c:snap(c)}}catch(e){return null}}
+const deg=q=>q.a?2:q.b?1:q.c?0:-1;
+const near=(u,v)=>Math.abs(u-v)<=1e-9*Math.max(1,Math.abs(u),Math.abs(v));
+const sameSet=(A,B)=>A.length===B.length&&A.every(x=>B.some(y=>near(x,y)));
+const r4=v=>{v=snap(v);const s=+v.toFixed(4);return{s:n(Object.is(s,-0)?0:s),ap:Math.abs(s-v)>1e-12}};
+const fm=v=>{const{s,ap}=r4(v);return(ap?'≈ ':'')+s};
+const eqs=v=>{const{s,ap}=r4(v);return(ap?'≈ ':'= ')+s};
+const cf=v=>r4(v).s;
+function polyS({a,b,c},v){const T=[[a,v+'²'],[b,v],[c,'']].filter(([k])=>k);if(!T.length)return'0';
+return T.map(([k,x],i)=>{const neg=k<0,m=Math.abs(k),num=(x&&near(m,1))?'':cf(m);return(i?(neg?' − ':' + '):(neg?'−':''))+num+x}).join('')}
+function describe(q,v){const{a,b,c}=q;
+if(!a)return b?`line · slope ${cf(b)} · intercept ${cf(c)}`:'horizontal line';
+const h=-b/(2*a),k=c-b*b/(4*a),D=b*b-4*a*c;let z;
+if(D<-1e-9)z='no zeros';else if(Math.abs(D)<=1e-9)z=`one zero at ${v} = ${cf(h)}`;
+else{const r=Math.sqrt(D),Z=[(-b-r)/(2*a),(-b+r)/(2*a)].sort((p,q)=>p-q);z=`zeros ${v} = ${cf(Z[0])}, ${cf(Z[1])}`}
+return`opens ${a>0?'up':'down'} · vertex (${cf(h)}, ${cf(k)}) · ${z}`}
+function solve(q,v){const{a,b,c}=q;
+if(!a&&!b)return{k:'bad',t:'no solution'};
+if(!a)return{k:'ans',t:`→ ${v} ${eqs(-c/b)}`};
+const D=b*b-4*a*c;if(D<-1e-9)return{k:'info',t:'→ no real solutions'};
+if(Math.abs(D)<=1e-9)return{k:'ans',t:`→ ${v} ${eqs(-b/(2*a))}`};
+const r=Math.sqrt(D),Z=[(-b-r)/(2*a),(-b+r)/(2*a)].sort((p,q)=>p-q);
+return{k:'ans',t:`→ ${v} ${eqs(Z[0])} or ${v} ${eqs(Z[1])}`}}
+
+function chain(asts,txt,env){const V=[];
+for(const a of asts){const f=frees(a,env);if(!f||f.length)return null;try{V.push(ev(a,env,null,0))}catch(e){return null}}
+for(let i=1;i<V.length;i++)if(!sameSet(V[i-1],V[i])){const lab=txt[i].length<=14?txt[i]:'part '+(i+1);
+return{k:'bad',t:`✗ ${lab} should be ${V[i-1].map(fm).join(', ')}`}}
+return{k:'ok',t:'✓'}}
+
+function equation(L,R,env){const fl=frees(L,env),fr=frees(R,env);if(!fl||!fr)return null;
+const all=[...new Set([...fl,...fr])];
+if(!all.length){let A,B;try{A=ev(L,env,null,0);B=ev(R,env,null,0)}catch(e){return null}
+return sameSet(A,B)?{k:'ok',t:'✓'}:{k:'bad',t:`✗ left side is ${A.map(fm).join(', ')}`}}
+if(all.length!==1)return null;const v=all[0];
+const q=fit({o:'-',a:L,b:R},env,v);if(!q)return null;
+const both=fl.length&&fr.length;
+if(deg(q)<0)return{k:'ok',t:both?'✓ same expression':'✓ true for every '+v};
+if(both){const ql=fit(L,env,v),qr=fit(R,env,v);
+if(ql&&qr&&Math.max(deg(ql),deg(qr))===2&&deg(q)<2)return{k:'bad',t:`✗ not the same (left − right = ${polyS(q,v)})`}}
+return solve(q,v)}
+
+function line(raw,env){const s=raw.trim();if(!s.includes('='))return null;
+const fd=s.match(/^([a-zA-Z])\s*\(\s*([a-zA-Z])\s*\)\s*=([^=]+)$/);
+if(fd){const[,f,p,rhs]=fd;let ast;try{ast=parse(rhs,env)}catch(e){return null}
+env.funcs[f]={p,ast};delete env.vars[f];const q=fit(ast,env,p);return q?{k:'info',t:describe(q,p)}:null}
+const seg=s.split('='),txt=seg.map(x=>x.trim());
+if(txt[txt.length-1]===''){ // ends with "=" → give the answer
+const parts=txt.slice(0,-1);if(parts.some(x=>!x))return null;
+let asts;try{asts=parts.map(x=>parse(x,env))}catch(e){return null}
+if(asts.length>1){const c=chain(asts,parts,env);if(c&&c.k==='bad')return c}
+const last=asts[asts.length-1],f=frees(last,env);if(!f)return null;
+if(!f.length){let r;try{r=ev(last,env,null,0)}catch(e){return e&&e.div?{k:'bad',t:'can’t divide by 0'}:e&&e.neg?{k:'bad',t:'√ of a negative'}:null}
+return{k:'ans',t:r.map(fm).join(', '),fill:r.map(v=>r4(v).s).join(', ')}}
+if(f.length===1){const q=fit(last,env,f[0]);if(q){const t=polyS(q,f[0]);return{k:'ans',t,fill:t}}}
+return null}
+if(txt.length===2){const[lt,rt]=txt;if(!lt||!rt)return null;
+let R;try{R=parse(rt,env)}catch(e){return null}
+if(/^[a-zA-Z]$/.test(lt)){const prev=env.vars[lt],fr=frees(R,env),prevFree=prev&&prev.fr&&prev.fr.length;
+if(fr&&!fr.includes(lt)&&!(prevFree&&fr.length===0)){ // a definition like a = 2 or y = x² − 4
+env.vars[lt]={ast:R,fr};delete env.funcs[lt];
+if(fr.length===1){const q=fit(R,env,fr[0]);return q?{k:'info',t:describe(q,fr[0])}:null}
+if(!fr.length&&!/^-?\s*[\d.]+$/.test(rt.replace(/−/g,'-'))){try{const r=ev(R,env,null,0);return{k:'info',t:'= '+r.map(fm).join(', ')}}catch(e){return null}}
+return null}}
+let L;try{L=parse(lt,env)}catch(e){return null}
+return equation(L,R,env)}
+let asts;try{asts=txt.map(x=>parse(x,env))}catch(e){return null}
+return chain(asts,txt,env)}
+
+return{run(text){const env={vars:{},funcs:{}};return text.split('\n').map(L=>{try{return line(L,env)}catch(e){return null}})}}
+})();
+
+const mirror=$('mirror');let smartOn=true,fills=[];
+try{smartOn=localStorage.getItem('qr-smart')!=='off'}catch(e){}
+const escH=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function renderSmart(){ta.style.height='auto';ta.style.height=Math.max(170,ta.scrollHeight)+'px';
+$('smartBtn').setAttribute('aria-pressed',smartOn);$('smartHint').hidden=!smartOn;
+if(!smartOn){mirror.textContent='';fills=[];return}
+const lines=ta.value.split('\n'),res=Smart.run(ta.value);fills=res.map(g=>g&&g.fill);
+mirror.innerHTML=lines.map((L,i)=>{const g=res[i];return escH(L)+(g?`<span class="gh"><span class="g-${g.k}">${escH(g.t)}</span></span>`:'')}).join('\n')}
+ta.addEventListener('input',renderSmart);
+ta.addEventListener('keydown',e=>{if(e.key!=='Tab'||!smartOn||e.shiftKey)return;const v=ta.value,c=ta.selectionStart;
+if(c!==ta.selectionEnd)return;const end=v.indexOf('\n',c);if((end===-1?v.length:end)!==c)return;
+const f=fills[v.slice(0,c).split('\n').length-1];if(!f)return;e.preventDefault();
+ta.setRangeText((/\s$/.test(v.slice(0,c))?'':' ')+f,c,c,'end');renderSmart()});
+$('smartBtn').onclick=()=>{smartOn=!smartOn;try{localStorage.setItem('qr-smart',smartOn?'on':'off')}catch(e){}renderSmart();ta.focus()};
+new ResizeObserver(()=>{if(!$('typeArea').hidden)renderSmart()}).observe($('typeArea'));
+
+let savedMode=null;try{savedMode=localStorage.getItem('qr-pad')}catch(e){}if(savedMode==='type')setMode('type');
 nextQ();upd();
 </script>
 </body>
