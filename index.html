@@ -57,7 +57,12 @@ td,th{border:1px solid var(--grid);padding:6px 8px;text-align:left}
 .tb[aria-pressed="true"]{outline:3px solid var(--hi);outline-offset:1px}
 .sw{width:38px;padding:0}
 .sw i{display:block;width:18px;height:18px;border-radius:50%;margin:auto}
-.canvaswrap{position:relative;height:320px;min-height:180px;resize:vertical;overflow:hidden;border:2px solid var(--line);border-radius:10px;background-color:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.grip{display:flex;align-items:center;justify-content:center;gap:10px;height:30px;margin-top:4px;font-size:.8rem;font-weight:600;color:var(--mute);cursor:ns-resize;touch-action:none;border-radius:8px}
+.grip[hidden]{display:none}
+.grip span{width:44px;height:5px;border-radius:3px;background:var(--mute)}
+.grip:hover,.grip.on{background:var(--bg)}
+.grip:focus-visible{outline:3px solid var(--hi)}
+.canvaswrap{position:relative;height:320px;min-height:180px;overflow:hidden;border:2px solid var(--line);border-radius:10px;background-color:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
 .canvaswrap[hidden],.typearea[hidden]{display:none}
 #cv{display:block;touch-action:none;cursor:crosshair}
 /* stop iPad/pencil drags from selecting page text or opening the callout menu */
@@ -133,12 +138,13 @@ body.drawing,body.drawing *{-webkit-user-select:none!important;user-select:none!
 <button class="tb" id="padClear">Clear</button>
 </div>
 <div class="canvaswrap" id="drawArea"><canvas id="cv" aria-label="Drawing area for working out the question"></canvas></div>
+<div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the drawing area" tabindex="0"><span></span>Drag to resize</div>
 <div class="typearea" id="typeArea" hidden>
 <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type your working here…"></textarea>
 <div class="keys" id="keys"></div>
 <p class="hint">Shortcuts: ^2 → ²&nbsp; ^3 → ³&nbsp; sqrt → √&nbsp; +- → ±&nbsp; &lt;= → ≤&nbsp; &gt;= → ≥&nbsp; != → ≠&nbsp; * → ×</p>
 </div>
-<p class="hint" id="drawHint">Draw with a finger, Apple Pencil, or mouse. While you use a pencil, touches from your hand are ignored. On a computer, drag the bottom-right corner to make it taller. Your work clears when you get a new question.</p>
+<p class="hint" id="drawHint">Draw with a finger, Apple Pencil, or mouse. While you use a pencil, touches from your hand are ignored. Drag the bar under the box to make it taller or shorter. Your work clears when you get a new question.</p>
 </div>
 <div id="qgraph" class="graph" hidden></div>
 <button class="next" id="next">New question →</button>
@@ -394,6 +400,20 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 // while a stroke is in progress, block selection anywhere on the page and drop any that started
 cv.addEventListener('pointerdown',()=>{if(curS){document.body.classList.add('drawing');const s=getSelection();if(s&&s.rangeCount)s.removeAllRanges()}});
 const stopDrawing=()=>document.body.classList.remove('drawing');
+
+// resize handle under the drawing box (works with touch, pencil and mouse; CSS resize doesn't on phones/iPads)
+const grip=$('grip'),MINH=180,MAXH=2400;
+const setPadH=h=>{h=Math.round(Math.min(MAXH,Math.max(MINH,h)));drawArea.style.height=h+'px';return h};
+try{const h=+localStorage.getItem('qr-padh');if(h)setPadH(h)}catch(e){}
+const savePadH=()=>{try{localStorage.setItem('qr-padh',drawArea.offsetHeight)}catch(e){}};
+let gripDrag=null;
+grip.addEventListener('pointerdown',e=>{e.preventDefault();try{grip.setPointerCapture(e.pointerId)}catch(_){}
+gripDrag={id:e.pointerId,y:e.clientY,h:drawArea.offsetHeight};grip.classList.add('on');document.body.classList.add('drawing')});
+grip.addEventListener('pointermove',e=>{if(!gripDrag||e.pointerId!==gripDrag.id)return;e.preventDefault();setPadH(gripDrag.h+e.clientY-gripDrag.y)});
+const gripEnd=e=>{if(!gripDrag||e.pointerId!==gripDrag.id)return;gripDrag=null;grip.classList.remove('on');stopDrawing();savePadH()};
+grip.addEventListener('pointerup',gripEnd);grip.addEventListener('pointercancel',gripEnd);
+['touchstart','touchmove'].forEach(t=>grip.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));
+grip.addEventListener('keydown',e=>{const d={ArrowDown:40,ArrowUp:-40}[e.key];if(d){e.preventDefault();setPadH(drawArea.offsetHeight+d);savePadH()}});
 window.addEventListener('pointerup',stopDrawing);window.addEventListener('pointercancel',stopDrawing);
 document.addEventListener('selectstart',e=>{if(curS)e.preventDefault()});
 
@@ -418,7 +438,7 @@ if(A+B!==ta.value){ta.value=A+B;ta.setSelectionRange(A.length,A.length)}});
 
 let padMode='draw';
 function setMode(m){padMode=m;const d=m==='draw';$('m-draw').setAttribute('aria-pressed',d);$('m-type').setAttribute('aria-pressed',!d);
-drawArea.hidden=!d;$('drawTools').hidden=!d;$('drawHint').hidden=!d;$('typeArea').hidden=d;
+drawArea.hidden=!d;$('grip').hidden=!d;$('drawTools').hidden=!d;$('drawHint').hidden=!d;$('typeArea').hidden=d;
 try{localStorage.setItem('qr-pad',m)}catch(e){}if(d)fitCanvas()}
 $('m-draw').onclick=()=>setMode('draw');$('m-type').onclick=()=>{setMode('type');ta.focus()};
 try{if(localStorage.getItem('qr-pad')==='type')setMode('type')}catch(e){}
