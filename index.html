@@ -83,6 +83,17 @@ body.drawing,body.drawing *{-webkit-user-select:none!important;user-select:none!
 .keys button{font-family:'Cambria Math',Georgia,serif;font-size:1.15rem;height:42px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer;touch-action:manipulation}
 .keys button:active{background:var(--hi);color:#12263f}
 .hint{font-size:.85rem;color:var(--mute);margin:8px 0 0}
+.tb.conv{background:var(--hi);color:#12263f;border-color:var(--line)}
+.tb.conv:disabled{opacity:.6;cursor:wait}
+.convmsg{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--bg);font-size:.9rem;font-weight:600}
+.convmsg.err{color:var(--bad)}
+.convmsg[hidden],.keypanel[hidden]{display:none}
+.keypanel{margin-top:10px;padding:12px 14px;border:2px dashed var(--line);border-radius:10px}
+.keypanel h4{margin:0 0 6px}
+.keypanel p{margin:4px 0}
+.keypanel a{color:inherit}
+.keypanel label{display:block;font-weight:600;font-size:.9rem;margin-top:8px}
+.keypanel input{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -150,6 +161,8 @@ body.drawing,body.drawing *{-webkit-user-select:none!important;user-select:none!
 <button class="tb sw" data-c="red" aria-pressed="false" aria-label="Red pen"><i style="background:#d6336c"></i></button>
 <button class="tb" id="eraser" aria-pressed="false">Eraser</button>
 <button class="tb" id="undo">Undo</button>
+<button class="tb conv" id="convBtn" title="Read my handwriting and turn it into typed math">Convert to text</button>
+<button class="tb" id="keyBtn" aria-expanded="false" aria-controls="keyPanel" title="Handwriting recognition settings" aria-label="Handwriting recognition settings">⚙</button>
 </div>
 <div class="tools" id="typeTools" hidden>
 <button class="tb" id="smartBtn" aria-pressed="true">Smart math</button>
@@ -158,13 +171,22 @@ body.drawing,body.drawing *{-webkit-user-select:none!important;user-select:none!
 </div>
 <div class="canvaswrap" id="drawArea"><canvas id="cv" aria-label="Drawing area for working out the question"></canvas></div>
 <div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the drawing area" tabindex="0"><span></span>Drag to resize</div>
+<p class="convmsg" id="convMsg" role="status" hidden></p>
+<div class="keypanel" id="keyPanel" hidden>
+<h4>Handwriting recognition (MyScript)</h4>
+<p>“Convert to text” sends your drawing to MyScript, which reads the math and puts it in the Type box. It needs a free MyScript developer account: sign up at <a href="https://developer.myscript.com" target="_blank" rel="noopener">developer.myscript.com</a>, then copy your <b>Application key</b> and <b>HMAC key</b> here.</p>
+<label>Application key<input id="kApp" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label>HMAC key<input id="kHmac" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<div class="row"><button class="tb" id="kSave">Save keys</button><button class="tb" id="kForget">Forget keys</button></div>
+<p class="hint">Keys are saved only in this browser on this device. They are never put in the website’s code, so other visitors can’t use your free quota.</p>
+</div>
 <div class="typearea" id="typeArea" hidden>
 <div class="smart"><div class="mirror" id="mirror" aria-hidden="true"></div><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Type your working here… try 2(3)² − 5 =   or   x² − 5x + 6 = 0"></textarea></div>
 <div class="keys" id="keys"></div>
 <p class="hint" id="smartHint"><b>Smart math:</b> end a line with <b>=</b> to get the answer (press Tab to fill it in). Write a whole line like 2(3)² + 1 = 19 or (x + 2)(x + 3) = x² + 5x + 6 to check it. Write x² − 5x + 6 = 0 to solve it. Write y = x² − 6x + 5 to see its vertex and zeros. Lines like a = 2 or f(x) = … save a value or function for the lines below. On iPad you can also write in the box with Apple Pencil (Scribble).</p>
 <p class="hint">Shortcuts: ^2 → ²&nbsp; ^3 → ³&nbsp; sqrt → √&nbsp; +- → ±&nbsp; &lt;= → ≤&nbsp; &gt;= → ≥&nbsp; != → ≠&nbsp; * → ×</p>
 </div>
-<p class="hint" id="drawHint">Draw with a finger, Apple Pencil, or mouse. While you use a pencil, touches from your hand are ignored. Drag the bar under the box to make it taller or shorter. Your work clears when you get a new question.</p>
+<p class="hint" id="drawHint">Draw with a finger, Apple Pencil, or mouse. While you use a pencil, touches from your hand are ignored. Drag the bar under the box to make it taller or shorter. Tap <b>Convert to text</b> to turn your handwritten math into typed math with smart answers. Your work clears when you get a new question.</p>
 </div>
 <div id="qgraph" class="graph" hidden></div>
 <button class="next" id="next">New question →</button>
@@ -404,7 +426,7 @@ function dot(s){const q=s.pts[0];style(s);cx.beginPath();cx.arc(q.x,q.y,lw(s,q.p
 function seg(s,i){const p=s.pts[i-1],q=s.pts[i];style(s);cx.lineWidth=lw(s,(p.p+q.p)/2);cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y);cx.stroke()}
 function redraw(){cx.save();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.restore();
 for(const s of strokes){dot(s);for(let i=1;i<s.pts.length;i++)seg(s,i)}cx.globalCompositeOperation='source-over'}
-const P=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pointerType==='pen'?(e.pressure||0.5):0.5}};
+const P=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pointerType==='pen'?(e.pressure||0.5):0.5,t:Math.round((performance.timeOrigin||0)+e.timeStamp)}};
 cv.addEventListener('pointerdown',e=>{
 if(e.pointerType==='pen')penSeen=true;else if(penSeen&&e.pointerType==='touch')return; // palm rejection once a pencil is used
 if(curS||e.button>0)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -441,7 +463,7 @@ document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{penColor=b.dataset.c;
 $('eraser').onclick=()=>{erasing=!erasing;setToolUI()};
 function setToolUI(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',!erasing&&b.dataset.c===penColor));$('eraser').setAttribute('aria-pressed',erasing)}
 $('undo').onclick=()=>{strokes.pop();redraw()};
-function clearPad(){strokes=[];curS=null;redraw();ta.value='';renderSmart()}
+function clearPad(){strokes=[];curS=null;redraw();ta.value='';renderSmart();say('')}
 $('padClear').onclick=()=>{if(padMode==='draw'){strokes=[];curS=null;redraw()}else{ta.value='';renderSmart();ta.focus()}};
 
 // typing + symbol keypad
@@ -616,6 +638,73 @@ const f=fills[v.slice(0,c).split('\n').length-1];if(!f)return;e.preventDefault()
 ta.setRangeText((/\s$/.test(v.slice(0,c))?'':' ')+f,c,c,'end');renderSmart()});
 $('smartBtn').onclick=()=>{smartOn=!smartOn;try{localStorage.setItem('qr-smart',smartOn?'on':'off')}catch(e){}renderSmart();ta.focus()};
 new ResizeObserver(()=>{if(!$('typeArea').hidden)renderSmart()}).observe($('typeArea'));
+
+/* ---------- handwriting → math with MyScript Cloud ---------- */
+const MS={url:'https://cloud.myscript.com/api/v4.0/iink/batch'};
+const keyGet=()=>{try{return{app:localStorage.getItem('qr-ms-app')||'',hmac:localStorage.getItem('qr-ms-hmac')||''}}catch(e){return{app:'',hmac:''}}};
+const convMsg=$('convMsg');
+function say(t,err){convMsg.textContent=t;convMsg.className='convmsg'+(err?' err':'');convMsg.hidden=!t}
+function toggleKeys(open){const p=$('keyPanel');p.hidden=open===undefined?!p.hidden:!open;$('keyBtn').setAttribute('aria-expanded',!p.hidden);
+if(!p.hidden){const k=keyGet();$('kApp').value=k.app;$('kHmac').value=k.hmac}}
+$('keyBtn').onclick=()=>toggleKeys();
+$('kSave').onclick=()=>{const a=$('kApp').value.trim(),h=$('kHmac').value.trim();if(!a||!h){say('Paste both keys first.',true);return}
+try{localStorage.setItem('qr-ms-app',a);localStorage.setItem('qr-ms-hmac',h)}catch(e){}toggleKeys(false);say('Keys saved on this device. Write some math and tap Convert to text.')};
+$('kForget').onclick=()=>{try{localStorage.removeItem('qr-ms-app');localStorage.removeItem('qr-ms-hmac')}catch(e){}$('kApp').value='';$('kHmac').value='';say('Keys removed from this device.')};
+
+async function hmacHex(msg,key){const enc=new TextEncoder();
+const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:{name:'SHA-512'}},false,['sign']);
+return[...new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(msg)))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+
+// ink strokes with anything the eraser rubbed out removed
+function inkForRecognition(){const out=[];
+strokes.forEach((s,i)=>{if(s.erase)return;const later=strokes.slice(i+1).filter(e=>e.erase);
+let run=[];const flush=()=>{if(run.length)out.push(run);run=[]};
+for(const q of s.pts){const gone=later.some(e=>{for(let j=0;j<e.pts.length;j++){const a=e.pts[j],b=e.pts[j+1]||a;if(distSeg(q,a,b)<12)return true}return false});
+if(gone)flush();else run.push(q)}flush()});
+return out}
+function distSeg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy;let t=L?((p.x-a.x)*dx+(p.y-a.y)*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
+
+// LaTeX from MyScript → the plain math the Type box understands
+function latexToText(src){let s=src.replace(/\\\\/g,'\n').replace(/\\begin\{[^}]*\}(\{[^}]*\})?|\\end\{[^}]*\}/g,'').replace(/\\(left|right|displaystyle|mathrm|operatorname)\b/g,'')
+.replace(/\\[,;:! ]|~/g,' ').replace(/&/g,'');
+const grp=(str,i)=>{if(str[i]!=='{')return[str[i]||'',i+1];let d=0,j=i;for(;j<str.length;j++){if(str[j]==='{')d++;else if(str[j]==='}'&&!--d)break}return[str.slice(i+1,j),j+1]};
+const wrap=x=>{x=x.trim();return/^([\d.]+|[a-zA-Zπ])$/.test(x)?x:`(${x})`};
+const conv=str=>{let o='',i=0;
+while(i<str.length){
+if(str.startsWith('\\frac',i)||str.startsWith('\\dfrac',i)){i+=str.startsWith('\\dfrac',i)?6:5;const[a,i2]=grp(str,i),[b,i3]=grp(str,i2);i=i3;o+=`${wrap(conv(a))}/${wrap(conv(b))}`;continue}
+if(str.startsWith('\\sqrt',i)){i+=5;if(str[i]==='['){const e=str.indexOf(']',i);i=e+1}const[a,i2]=grp(str,i);i=i2;o+=`√${wrap(conv(a))}`;continue}
+if(str[i]==='^'){const[a,i2]=grp(str,i+1);i=i2;const c=conv(a).trim();o+=c==='2'?'²':c==='3'?'³':`^(${c})`;continue}
+if(str[i]==='_'){const[,i2]=grp(str,i+1);i=i2;continue}
+if(str[i]==='\\'){const m=str.slice(i).match(/^\\([a-zA-Z]+)/);if(m){i+=m[0].length;o+={times:'×',cdot:'×',div:'÷',pm:'±',mp:'∓',leq:'≤',le:'≤',geq:'≥',ge:'≥',neq:'≠',ne:'≠',pi:'π',approx:'≈',rightarrow:'→',Rightarrow:'→',to:'→',therefore:'∴',lbrace:'(',rbrace:')'}[m[1]]??'';continue}
+if(str.startsWith('\\\\',i)){o+='\n';i+=2;continue}i++;continue}
+if(str[i]==='{'){const[a,i2]=grp(str,i);i=i2;o+=conv(a);continue}
+if(str[i]==='}'){i++;continue}
+o+=str[i]==='-'?'−':str[i]==='*'?'×':str[i];i++}
+return o};
+return conv(s).split('\n').map(l=>l.replace(/\s+/g,' ').replace(/\s*([=+−×÷±≤≥≠])\s*/g,' $1 ')
+.replace(/\(\s+/g,'(').replace(/\s+\)/g,')').replace(/\s+([²³)])/g,'$1').replace(/\)\s+\(/g,')(').replace(/(\d)\s+\(/g,'$1(')
+.replace(/(^|[=(+×÷±≤≥≠] ?)\s*− (?=[\d(a-zA-Z√π])/g,'$1−').replace(/\(\s*−\s*/g,'(−').replace(/\s+/g,' ').trim()).filter(Boolean)}
+
+$('convBtn').onclick=async()=>{
+const k=keyGet();if(!k.app||!k.hmac){toggleKeys(true);say('Add your free MyScript keys below to turn handwriting into math.',true);return}
+const ink=inkForRecognition();if(!ink.length){say('Write some math in the box first.',true);return}
+const r=drawArea.getBoundingClientRect();
+const body=JSON.stringify({configuration:{lang:'en_US',math:{mimeTypes:['application/x-latex'],solver:{enable:false},margin:{top:10,left:10,right:10,bottom:10}},export:{jiix:{strokes:false,'bounding-box':false}}},
+xDPI:96,yDPI:96,contentType:'Math',width:Math.round(r.width),height:Math.round(r.height),
+strokeGroups:[{strokes:ink.map((pts,i)=>({id:'s'+i,pointerType:'pen',x:pts.map(p=>+p.x.toFixed(2)),y:pts.map(p=>+p.y.toFixed(2)),t:pts.map(p=>p.t),p:pts.map(p=>+p.p.toFixed(3))}))}]});
+const btn=$('convBtn');btn.disabled=true;btn.textContent='Reading…';say('');
+try{const res=await fetch(MS.url,{method:'POST',credentials:'omit',body,headers:{'Accept':'application/json,application/x-latex','Content-Type':'application/json','applicationKey':k.app,'hmac':await hmacHex(body,k.app+k.hmac)}});
+const txt=await res.text();
+if(!res.ok){let m='';try{const j=JSON.parse(txt);m=j.message||j.code||''}catch(e){m=txt.slice(0,120)}
+if(res.status===401||res.status===403){say('MyScript didn’t accept the keys'+(m?` (${m})`:'')+'. Check them with ⚙.',true);toggleKeys(true)}
+else if(res.status===429)say('MyScript says the free quota is used up for now. Try again later.',true);
+else say(`MyScript error ${res.status}${m?': '+m:''}`,true);return}
+const lines=latexToText(txt);if(!lines.length){say('Couldn’t read any math there. Try writing a little bigger.',true);return}
+ta.value=(ta.value.trim()?ta.value.replace(/\s*$/,'\n'):'')+lines.join('\n');setMode('type');renderSmart();
+ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+say(`Read: ${lines.join('  ·  ')}. Fix anything it misread, then add = for answers. Switch back to Draw to keep writing.`)}
+catch(e){say('Couldn’t reach MyScript. Check your internet connection.',true)}
+finally{btn.disabled=false;btn.textContent='Convert to text'}};
 
 let savedMode=null;try{savedMode=localStorage.getItem('qr-pad')}catch(e){}if(savedMode==='type')setMode('type');
 nextQ();upd();
