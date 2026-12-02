@@ -60,6 +60,10 @@ td,th{border:1px solid var(--grid);padding:6px 8px;text-align:left}
 .canvaswrap{position:relative;height:320px;min-height:180px;resize:vertical;overflow:hidden;border:2px solid var(--line);border-radius:10px;background-color:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
 .canvaswrap[hidden],.typearea[hidden]{display:none}
 #cv{display:block;touch-action:none;cursor:crosshair}
+/* stop iPad/pencil drags from selecting page text or opening the callout menu */
+button,select,.pad,.pad *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pad textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+body.drawing,body.drawing *{-webkit-user-select:none!important;user-select:none!important}
 .typearea textarea{display:block;width:100%;min-height:170px;resize:vertical;font-family:'Cambria Math',Georgia,serif;font-size:1.25rem;line-height:1.5;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .typearea textarea:focus{outline:3px solid var(--hi);outline-offset:1px}
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:8px}
@@ -385,6 +389,13 @@ for(const ev of evs){curS.pts.push(P(ev));seg(curS,curS.pts.length-1)}cx.globalC
 const endStroke=e=>{if(curS&&e.pointerId===curS.id)curS=null};
 cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',endStroke);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+// iOS Safari still starts text selection / magnifier from touch events, so block them on the canvas
+['touchstart','touchmove','touchend'].forEach(t=>cv.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));
+// while a stroke is in progress, block selection anywhere on the page and drop any that started
+cv.addEventListener('pointerdown',()=>{if(curS){document.body.classList.add('drawing');const s=getSelection();if(s&&s.rangeCount)s.removeAllRanges()}});
+const stopDrawing=()=>document.body.classList.remove('drawing');
+window.addEventListener('pointerup',stopDrawing);window.addEventListener('pointercancel',stopDrawing);
+document.addEventListener('selectstart',e=>{if(curS)e.preventDefault()});
 
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{penColor=b.dataset.c;erasing=false;setToolUI()});
 $('eraser').onclick=()=>{erasing=!erasing;setToolUI()};
